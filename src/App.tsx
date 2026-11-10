@@ -9,6 +9,7 @@ import { ProductGallery } from './ProductGallery';
 import { useBagInspection } from './useBagInspection';
 import { Collection, ComparisonPage } from './Collection';
 import { useEditorialMotion } from './useEditorialMotion';
+import { useStudioLight } from './useStudioLight';
 
 const scrollPositions = new Map<string, number>();
 const overlayKeys = new Set<string>();
@@ -47,6 +48,7 @@ export function App() {
   const location = useLocation();
   const navigationType = useNavigationType();
   const editorial = useEditorialMotion(location.pathname);
+  useStudioLight();
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
   const product = productFromPath(location.pathname);

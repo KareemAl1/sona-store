@@ -449,3 +449,11 @@ h1,h2,h3{font-family:Instrument Serif,Georgia,serif;font-weight:400;letter-spaci
 @media(prefers-reduced-motion:reduce){.comparison-table thead th:hover .collection-image img{transform:none}}
 
 .bag-flight{position:fixed;left:0;top:0;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:60;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.25)}
+
+/* Studio light: a soft pool of light follows the mouse across product photos.
+   On the main product photo the picture also drifts slightly the other way. */
+.product-gallery::after,.collection-image::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--light-x,50%) var(--light-y,40%),rgba(255,244,250,.34),rgba(255,244,250,.1) 28%,transparent 56%);mix-blend-mode:soft-light;transition:opacity 500ms cubic-bezier(.16,1,.3,1)}
+.product-gallery.is-lit::after,.collection-image.is-lit::after{opacity:1}
+.product-gallery .finish-image{scale:1.03;translate:0 0;transition:opacity 420ms cubic-bezier(.16,1,.3,1),translate 700ms cubic-bezier(.16,1,.3,1)}
+.product-gallery.is-lit .finish-image{translate:var(--shift-x,0) var(--shift-y,0);transition-duration:420ms,180ms}
+.collection-image .finish-chip{z-index:2}
