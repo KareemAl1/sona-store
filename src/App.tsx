@@ -278,12 +278,14 @@ const ROOM_TRACKS = ['Quiet Hours, side A', 'Fig Season', 'Low Tide (room mix)',
 function NowPlaying() {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
+  // Resting the pointer on it holds the current track so you can read it.
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || held) return;
     const id = window.setInterval(() => setIndex(i => (i + 1) % ROOM_TRACKS.length), 6000);
     return () => window.clearInterval(id);
-  }, [reduced]);
-  return <p className="now-playing" aria-hidden="true"><span className="now-playing__bars"><i /><i /><i /><i /></span><span className="now-playing__label">Now playing in the listening room</span><span className="now-playing__track" key={index}>{ROOM_TRACKS[index]}</span></p>;
+  }, [reduced, held]);
+  return <p className={`now-playing${held ? ' is-held' : ''}`} aria-hidden="true" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}><span className="now-playing__bars"><i /><i /><i /><i /></span><span className="now-playing__label">Now playing in the listening room</span><span className="now-playing__track" key={index}>{ROOM_TRACKS[index]}</span></p>;
 }
 
 function StorageNotice({ status }: { status: 'available' | 'unavailable' | 'recovered' }) {

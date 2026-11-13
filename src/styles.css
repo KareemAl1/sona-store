@@ -429,6 +429,7 @@ h1,h2,h3{font-family:Instrument Serif,Georgia,serif;font-weight:400;letter-spaci
 .now-playing__bars i{width:3px;height:100%;border-radius:2px;background:var(--fig);transform-origin:bottom;animation:eq 1.1s cubic-bezier(.45,0,.55,1) infinite alternate}
 .now-playing__bars i:nth-child(2){animation-duration:.8s;animation-delay:-.3s}
 .now-playing__bars i:nth-child(3){animation-duration:1.3s;animation-delay:-.6s}
+.now-playing.is-held .now-playing__bars i{animation-play-state:paused}
 .now-playing__bars i:nth-child(4){animation-duration:.95s;animation-delay:-.15s}
 .now-playing__track{color:var(--ink);display:inline-block;animation:track-in 700ms cubic-bezier(.16,1,.3,1)}
 @keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
