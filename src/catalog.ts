@@ -10,6 +10,8 @@ export type Product = {
   id: ProductId; name: string; number: string; price: number; type: string;
   introduction: string; description: string; form: string; setting: string; portability: string;
   detailTitle: string; detailCopy: string; detailAlt: string; design: string;
+  /** Poster color for the product, the ink that reads on it, a loud line and a sticker. */
+  color: string; on: string; shout: string; sticker: string;
 };
 export const products: Record<ProductId, Product> = {
   arc: {
@@ -20,6 +22,7 @@ export const products: Record<ProductId, Product> = {
     detailTitle: 'A closer look at the everyday.',
     detailCopy: 'Woven texture. A sewn edge. A closer look at the cushion, where fabric meets metal.',
     detailAlt: 'Macro view inside Arc’s woven ear cushion, with its stitched rim and contrasting metal frame',
+    color: '#ff4d1f', on: '#15110e', shout: 'Wrap your head in it.', sticker: 'New drop',
     design: 'Arc pairs an oval outer shell with a broad padded headband and a forked metal yoke. The woven cushions contrast with the smooth shell.',
   },
   dot: {
@@ -30,6 +33,7 @@ export const products: Record<ProductId, Product> = {
     detailTitle: 'A place for every curve.',
     detailCopy: 'A molded cradle. A soft silicone tip. Satin trim traces the small form of each earbud.',
     detailAlt: 'Macro view of Dot’s silicone ear tip, satin metal trim, and molded case cradle',
+    color: '#c8f03c', on: '#15110e', shout: 'Small enough to lose. Too good to.', sticker: 'Pocket size',
     design: 'Dot uses two sculpted earbuds and an open, rounded charging case. Recessed wells, soft tips, and a contrasting hinge give each small part its own place.',
   },
   room: {
@@ -40,6 +44,7 @@ export const products: Record<ProductId, Product> = {
     detailTitle: 'Texture, given a little room.',
     detailCopy: 'A woven surface meets a smooth frame. The fine perimeter and metal control make the contrast visible.',
     detailAlt: 'Close view of Room’s woven face, smooth frame, and inset metal top control',
+    color: '#2f3cff', on: '#fff3df', shout: 'Furniture with a pulse.', sticker: 'Live with it',
     design: 'Room brings a softly rounded vertical form together with an inset woven front and a shallow metal top control. Its surfaces share the collection’s material language.',
   },
 };
@@ -53,6 +58,9 @@ export const isProductId = (value: unknown): value is ProductId => productIds.so
 export const resolveFinish = (value: string | null): Finish => isFinish(value) ? value : 'pearl';
 export const finishName = (finish: Finish) => finishes.find(item => item.id === finish)!.name;
 export const productImage = (id: ProductId, finish: Finish, size: 'large' | 'small' = 'large') => `/images/${id}-${finish}-${size === 'large' ? 1100 : 550}.webp`;
+/** A product photographed on its own, cut out so it can sit on any color. */
+export const productCutout = (id: ProductId, finish: Finish, size: 'large' | 'small' = 'large') => `/cut/${id}-${finish}${size === 'large' ? '' : '-sm'}.webp`;
+export const cutoutSize: Record<ProductId, [number, number]> = { arc: [554, 887], dot: [779, 773], room: [654, 887] };
 export const productUrl = (id: ProductId, finish: Finish = 'pearl') => `/products/${id}?finish=${finish}`;
 export const productFromPath = (pathname: string): Product | undefined => {
   const id = pathname.match(/^\/products\/([^/]+)\/?$/)?.[1];
