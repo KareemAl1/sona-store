@@ -1,33 +1,9 @@
-import { useEffect, useId, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 
-/** A round sticker whose text runs around the edge and slowly spins. */
-export function Sticker({ ring, children, className = '' }: { ring: string; children: ReactNode; className?: string }) {
-  const text = `${ring} ✺ `.repeat(3);
-  const id = useId();
-  return <span className={`sticker ${className}`} aria-hidden="true">
-    <svg viewBox="0 0 120 120" className="sticker__ring">
-      <defs><path id={id} d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" /></defs>
-      <text><textPath href={`#${CSS.escape(id)}`} textLength="289">{text}</textPath></text>
-    </svg>
-    <span className="sticker__core">{children}</span>
-  </span>;
-}
-
-/** A tilted band of words that never stops scrolling sideways. */
+/** A thin line of words that never stops scrolling sideways. */
 export function Marquee({ words, className = '' }: { words: string[]; className?: string }) {
-  const run = <span className="marquee__run">{words.map((word, i) => <span key={i}>{word}<i>✺</i></span>)}</span>;
+  const run = <span className="marquee__run">{words.map((word, i) => <span key={i}>{word}<i>/</i></span>)}</span>;
   return <div className={`marquee ${className}`} aria-hidden="true"><div className="marquee__track">{run}{run}{run}{run}</div></div>;
-}
-
-/** A four point sparkle that twinkles. */
-export function Spark({ className = '', style }: { className?: string; style?: React.CSSProperties }) {
-  return <svg className={`spark ${className}`} style={style} viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.6 11.6 6.4 16.6 20 20-13.6 3.4-18.4 8.4-20 20-1.6-11.6-6.4-16.6-20-20C13.6 16.6 18.4 11.6 20 0z" /></svg>;
-}
-
-/** A hand drawn arrow for the scribbled notes. */
-export function Squiggle({ className = '' }: { className?: string }) {
-  return <svg className={`squiggle ${className}`} viewBox="0 0 120 70" aria-hidden="true" fill="none"><path d="M4 8c22 2 52 6 66 22s10 30 30 30" /><path d="M86 48l15 12-18 4" /></svg>;
 }
 
 /**

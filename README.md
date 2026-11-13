@@ -8,7 +8,7 @@ A storefront for three audio products that only exist here: Arc headphones, Dot 
 
 ## What it does
 
-- **Three products, three finishes each.** Switching between Pearl, Graphite and Fig swaps perfectly aligned renders, with a close-up of the materials.
+- **Three products, three finishes each.** Switching between Pearl, Graphite and Fig crossfades cut-out renders that sit in front of the product's name, set huge like a magazine cover, with a close-up of the materials.
 - **Compare up to three products** side by side in a table that stays keyboard-scrollable on small screens.
 - **A bag that remembers.** The same product and finish merge into one line, quantities run from 1 to 99, and the bag survives a reload. If storage is blocked, it still works in memory and says so.
 - **The URL holds the state.** Finish, comparison and whether the bag is open all live in the URL, so reload, Back and Forward always land where you expect.
@@ -35,4 +35,4 @@ npm run test:e2e   # Playwright browser suite with axe checks
 npm run build
 ```
 
-Fonts are Instrument Serif and Manrope, self-hosted with their licenses.
+The look is a fashion editorial layout: one typeface (Inter Tight, self-hosted with its license), hairline rules, black and paper with a single red accent.

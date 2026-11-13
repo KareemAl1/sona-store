@@ -9,7 +9,7 @@ import { ProductGallery } from './ProductGallery';
 import { useBagInspection } from './useBagInspection';
 import { Collection, ComparisonPage } from './Collection';
 import { useEditorialMotion } from './useEditorialMotion';
-import { Marquee, Spark, Squiggle, Sticker, usePointerDrift } from './Poster';
+import { Marquee, usePointerDrift } from './Poster';
 
 const scrollPositions = new Map<string, number>();
 const overlayKeys = new Set<string>();
@@ -50,7 +50,7 @@ export function App() {
   const editorial = useEditorialMotion(location.pathname);
   const drift = usePointerDrift<HTMLElement>();
   const pdpDrift = usePointerDrift<HTMLElement>();
-  const [heroFinish, setHeroFinish] = useState<Finish>('pearl');
+  const [heroFinish, setHeroFinish] = useState<Finish>('graphite');
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
   const product = productFromPath(location.pathname);
@@ -223,7 +223,7 @@ export function App() {
     <div className="reading-progress" ref={editorial.progress} aria-hidden="true" />
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><div className="site-header__inner">
-      <Link className="wordmark" to="/" aria-label="Sona home">sona<Spark className="wordmark__spark" /></Link>
+      <Link className="wordmark" to="/" aria-label="Sona home">Sona</Link>
       <nav aria-label="Main navigation"><Link className="shop-link" to="/#collection" aria-current={home ? 'page' : undefined}>Collection</Link><Link className="shop-link" to="/compare" aria-current={comparing ? 'page' : undefined}>Compare</Link><button className="bag-toggle" onClick={openBag} aria-label={`Open bag, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`} aria-haspopup="dialog">Bag <span key={cart.count} aria-hidden="true">{cart.count}</span></button></nav>
     </div></header>
 
@@ -232,20 +232,16 @@ export function App() {
     <main id="main" className="site-main" ref={editorial.surface} tabIndex={-1}>
       {home ? <>
         <section className="hero" ref={drift} aria-label="Introducing Arc">
-          <Spark className="hero__spark hero__spark--1" /><Spark className="hero__spark hero__spark--2" /><Spark className="hero__spark hero__spark--3" />
-          <h1 className="hero__title" ref={heading} tabIndex={-1}><span className="hero__line hero__line--1">Turn</span><span className="hero__line hero__line--2">it up.</span></h1>
+          <div className="hero__col hero__col--l"><p className="label">Issue 03 / Listening</p><p>New sounds for quiet rooms. Three listening objects, cut from one idea.</p><p className="hero__links">{productIds.map((id, i) => <span key={id}><Link to={productUrl(id)}>{products[id].name}</Link>{i < 2 ? ', ' : ''}</span>)}</p></div>
+          <div className="hero__col hero__col--r"><p className="label">Arc / {finishName(heroFinish)}</p><p>Over-ear headphones<br />{money(arc.price)} concept price</p>
+            <div className="hero__try" role="group" aria-label="Try Arc in a finish">{finishes.map(f => <button key={f.id} type="button" aria-pressed={f.id === heroFinish} onClick={() => setHeroFinish(f.id)}><i style={{ background: f.color }} aria-hidden="true" />{f.name}</button>)}</div>
+            <Link className="hero__cta" to={`/products/arc?finish=${heroFinish}`}>Shop the look <span aria-hidden="true">→</span></Link></div>
           <div className="hero__product">
-            {finishes.map(f => <img key={f.id} className="hero__shot" data-active={f.id === heroFinish} src={productCutout('arc', f.id)} srcSet={`${productCutout('arc', f.id, 'small')} 450w, ${productCutout('arc', f.id)} 554w`} sizes="(max-width: 700px) 62vw, 30vw" width={cutoutSize.arc[0]} height={cutoutSize.arc[1]} alt={f.id === heroFinish ? `Sona Arc headphones in ${f.name}` : ''} aria-hidden={f.id !== heroFinish} fetchPriority={f.id === 'pearl' ? 'high' : 'low'} />)}
-            <Sticker ring="New drop" className="hero__sticker"><b>{money(arc.price)}</b><small>Arc</small></Sticker>
+            {finishes.map(f => <img key={f.id} className="hero__shot" data-active={f.id === heroFinish} src={productCutout('arc', f.id)} srcSet={`${productCutout('arc', f.id, 'small')} 450w, ${productCutout('arc', f.id)} 554w`} sizes="(max-width: 700px) 70vw, 34vw" width={cutoutSize.arc[0]} height={cutoutSize.arc[1]} alt={f.id === heroFinish ? `Sona Arc headphones in ${f.name}` : ''} aria-hidden={f.id !== heroFinish} fetchPriority={f.id === 'graphite' ? 'high' : 'low'} />)}
           </div>
-          <p className="hero__note" aria-hidden="true">three colors,<br />zero beige<Squiggle /></p>
-          <div className="hero__try" role="group" aria-label="Try Arc in a finish">{finishes.map(f => <button key={f.id} type="button" aria-pressed={f.id === heroFinish} onClick={() => setHeroFinish(f.id)} style={{ ['--f' as string]: f.color }}><i aria-hidden="true" />{f.name}</button>)}</div>
-          <div className="hero__bar">
-            <p>Three loud objects for listening. Headphones, earbuds and a speaker, in colors you can hear from across the room.</p>
-            <div className="hero__actions"><Link className="button" to={`/products/arc?finish=${heroFinish}`}>Shop Arc <span aria-hidden="true">↗</span></Link><Link className="button button--ghost" to="/#collection">See all three <span aria-hidden="true">↓</span></Link></div>
-          </div>
+          <h1 className="hero__word" ref={heading} tabIndex={-1}><span className="sr-only">Sona. Make room for listening.</span><span className="hero__letters" aria-hidden="true">{'SONA'.split('').map((letter, i) => <span key={i} style={{ ['--i' as string]: i }}>{letter}</span>)}</span></h1>
         </section>
-        <div className="bands"><Marquee words={['Arc', 'Dot', 'Room', 'Loud on purpose']} className="marquee--ink" /><Marquee words={['Pearl', 'Graphite', 'Fig', 'Zero beige']} className="marquee--pink" /></div>
+        <div className="bands"><Marquee words={['Arc / Over-ear', 'Dot / In-ear', 'Room / At home', 'Pearl, Graphite, Fig', 'Issue 03']} className="marquee--line" /></div>
         <Collection />
       </> : product ? <>
         <section className="pdp" style={tint} ref={pdpDrift} aria-label={`Shop ${item.name}`}>
@@ -266,21 +262,21 @@ export function App() {
       </> : null}
       {home || product ? <>
         <section className="closeup" aria-labelledby="material-heading" style={tint}>
-          <figure data-reveal="image"><span className="tape tape--a" aria-hidden="true" /><span className="tape tape--b" aria-hidden="true" /><img src={`/images/${item.id}-detail.webp`} width="1100" height="786" loading="lazy" alt={item.detailAlt} /><figcaption>{item.name} / up close</figcaption></figure>
-          <div className="closeup__copy" data-reveal="story"><p className="closeup__note" aria-hidden="true">look closer</p><h2 id="material-heading">{item.id === 'arc' ? <>A closer look at the everyday.</> : item.detailTitle}</h2><p>{item.detailCopy}</p><p className="secondary-note">Original fictional product study.</p></div>
+          <figure data-reveal="image"><img src={`/images/${item.id}-detail.webp`} width="1100" height="786" loading="lazy" alt={item.detailAlt} /><figcaption>{item.name} / up close</figcaption></figure>
+          <div className="closeup__copy" data-reveal="story"><p className="label">The details / {item.name}</p><h2 id="material-heading">{item.id === 'arc' ? <>A closer look at the everyday.</> : item.detailTitle}</h2><p>{item.detailCopy}</p><p className="secondary-note">Original fictional product study.</p></div>
         </section>
         {product && <section className="design-details"><button aria-expanded={detailsOpen} aria-controls="design-details-content" onClick={() => setDetailsOpen(!detailsOpen)}><span>Design details</span><span aria-hidden="true">{detailsOpen ? '−' : '+'}</span></button><div id="design-details-content" hidden={!detailsOpen}><p>{item.design} Choose Pearl, Graphite, or Fig; each finish shares the same original form.</p><p>This is a fictional design study. The price is illustrative; no audio performance, battery life, or manufacturing claims are made.</p></div></section>}
       </> : comparing ? <ComparisonPage headingRef={heading} /> : <section className="not-found"><h1 ref={heading} tabIndex={-1}>Oops.</h1><p>This page went quiet. The collection is a good place to start.</p><Link className="button" to="/#collection">Back to the collection <span aria-hidden="true">↗</span></Link></section>}
     </main>
-    <footer className="site-footer"><p className="site-footer__big" aria-hidden="true">sona</p><div className="site-footer__row"><NowPlaying /><p>Fictional products. Portfolio concept. No payments.</p></div></footer>
+    <footer className="site-footer"><p className="site-footer__big" aria-hidden="true">Sona</p><div className="site-footer__row"><NowPlaying /><p>Fictional products. Portfolio concept. No payments.</p></div></footer>
 
     <dialog className="cart-dialog" ref={dialog} aria-labelledby="cart-heading" onKeyDown={containDialogFocus} onCancel={event => { event.preventDefault(); closeBag(); }} onPointerDown={event => { backdropPressed.current = event.button === 0 && isBackdrop(event); }} onPointerCancel={() => { backdropPressed.current = false; }} onClick={event => { const dismiss = backdropPressed.current && isBackdrop(event); backdropPressed.current = false; if (dismiss) closeBag(); }}>
-      <div className="cart-header"><h2 id="cart-heading">Your bag</h2><button className="text-button cart-close" ref={closeButton} onClick={closeBag} aria-label="Close bag">Close <span aria-hidden="true">×</span></button></div>
+      <div className="cart-header"><h2 id="cart-heading">Bag ({cart.count})</h2><button className="text-button cart-close" ref={closeButton} onClick={closeBag} aria-label="Close bag">Close <span aria-hidden="true">×</span></button></div>
       <div className="cart-content"><StorageNotice status={cart.status} />
         {cart.lines.length ? <><ul className="cart-lines">{cart.lines.map(line => <li className="cart-line" key={variantKey(line.productId, line.finish)} data-variant={variantKey(line.productId, line.finish)}>
-          <span className="cart-line__image" style={{ background: products[line.productId].color }}><img src={productCutout(line.productId, line.finish, 'small')} width={cutoutSize[line.productId][0]} height={cutoutSize[line.productId][1]} alt={`${products[line.productId].name} in ${finishName(line.finish)}`} /></span>
+          <span className="cart-line__image"><img src={productCutout(line.productId, line.finish, 'small')} width={cutoutSize[line.productId][0]} height={cutoutSize[line.productId][1]} alt={`${products[line.productId].name} in ${finishName(line.finish)}`} /></span>
           <div className="cart-line__details"><div className="cart-line__title"><h3>{products[line.productId].name}</h3><span>{money(products[line.productId].price * line.quantity)}</span></div><p>{finishName(line.finish)}</p><div className="quantity-controls"><div className="quantity-stepper"><button onClick={() => cart.dispatch({ type: 'decrease', productId: line.productId, finish: line.finish })} disabled={line.quantity === 1} aria-label={`Decrease ${products[line.productId].name} ${finishName(line.finish)} quantity`}>−</button><span aria-label={`Quantity ${line.quantity}`}>{line.quantity}</span><button onClick={() => cart.dispatch({ type: 'increase', productId: line.productId, finish: line.finish })} disabled={line.quantity === MAX_QUANTITY} aria-label={`Increase ${products[line.productId].name} ${finishName(line.finish)} quantity`}>+</button></div><button className="text-button remove-item" data-remove={variantKey(line.productId, line.finish)} onClick={() => removeLine(line.productId, line.finish)} aria-label={`Remove ${products[line.productId].name} in ${finishName(line.finish)}`}>Remove</button></div>{line.quantity === MAX_QUANTITY && <p className="quantity-limit">Maximum {MAX_QUANTITY} per finish.</p>}</div>
-        </li>)}</ul><div className="cart-summary"><div className="subtotal"><span>Subtotal</span><strong>{money(cart.total)}</strong></div><p>Fictional products and prices.<br />This portfolio concept does not take orders or payments.</p><button className="button button--wide" onClick={closeBag}>Keep looking <span aria-hidden="true">↗</span></button></div></> : <div className="empty-bag"><Spark className="empty-bag__mark" /><h3>Nothing in<br />here yet.</h3><p>Your bag is empty.</p><button className="button button--wide empty-bag__action" onClick={() => { if (product) closeBag(); else navigate('/products/arc?finish=pearl'); }}>Shop {item.name} <span aria-hidden="true">↗</span></button><p className="secondary-note">Fictional products. No payments.</p></div>}
+        </li>)}</ul><div className="cart-summary"><div className="subtotal"><span>Subtotal</span><strong>{money(cart.total)}</strong></div><p>Fictional products and prices.<br />This portfolio concept does not take orders or payments.</p><button className="button button--wide" onClick={closeBag}>Keep looking <span aria-hidden="true">↗</span></button></div></> : <div className="empty-bag"><h3>Nothing in<br />here yet.</h3><p>Your bag is empty.</p><button className="button button--wide empty-bag__action" onClick={() => { if (product) closeBag(); else navigate('/products/arc?finish=pearl'); }}>Shop {item.name} <span aria-hidden="true">↗</span></button><p className="secondary-note">Fictional products. No payments.</p></div>}
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">{cart.announcement}</p>
     </dialog>

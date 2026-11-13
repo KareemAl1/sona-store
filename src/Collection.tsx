@@ -3,7 +3,6 @@ import type { RefObject } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { comparisonIds, cutoutSize, finishes, money, productCutout, productIds, products, productUrl } from './catalog';
 import { useReducedMotion } from './useReducedMotion';
-import { Spark } from './Poster';
 import type { ProductId } from './catalog';
 
 /** A cut out product that slowly turns through its finishes while it is on screen. */
@@ -43,8 +42,8 @@ export function Cutout({ id, cycle = false, period = 3200 }: { id: ProductId; cy
 export function Collection() {
   return <section className="lineup" id="collection" aria-labelledby="collection-heading" tabIndex={-1}>
     <div className="lineup__head" data-reveal="story">
-      <h2 id="collection-heading">Pick your<br /><span>noise.</span></h2>
-      <p>Over-ear, in-ear and at home. Three loud colors, three finishes each, zero beige.</p>
+      <h2 id="collection-heading">The collection<sup>(03)</sup></h2>
+      <p>Over-ear, in-ear and at home. Three forms, three finishes each, one point of view.</p>
     </div>
     <div className="lineup__grid">{productIds.map((id, i) => {
       const item = products[id];
@@ -53,12 +52,11 @@ export function Collection() {
           <span className="card__num" aria-hidden="true">{item.number}</span>
           <Cutout id={id} cycle period={[3600, 3200, 4300][i]} />
           <span className="card__price" aria-hidden="true">{money(item.price)}</span>
-          <Spark className="card__spark" />
         </Link>
         <div className="card__foot"><h3><Link to={productUrl(id)}>{item.name}</Link></h3><p className="card__type">{item.type}</p><p className="card__shout">{item.shout}</p></div>
       </article>;
     })}</div>
-    <div className="cta-band" data-reveal="story"><p>Can’t pick?<br /><span>Line them up.</span></p><Link to="/compare" className="button button--ink">Compare all three <span aria-hidden="true">↗</span></Link></div>
+    <div className="cta-band" data-reveal="story"><p>Can’t pick? <span>Line them up.</span></p><Link to="/compare" className="button button--ink">Compare all three <span aria-hidden="true">↗</span></Link></div>
   </section>;
 }
 

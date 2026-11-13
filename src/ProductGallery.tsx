@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { cutoutSize, finishName, finishes, money, productCutout } from './catalog';
+import { cutoutSize, finishName, finishes, productCutout } from './catalog';
 import type { Finish, Product } from './catalog';
-import { Spark, Sticker } from './Poster';
 
 /**
- * The product on its own color: its name huge behind it, a price sticker and
- * every finish stacked in place. Choosing a finish spins the old one out and
- * bounces the new one in, all in CSS so shopping never waits on it.
+ * The product in front of its own name, set huge like a magazine cover, with
+ * every finish stacked in place. Choosing a finish crossfades in CSS so
+ * shopping never waits on it.
  */
 export function ProductGallery({ item, finish, product }: { item: Product; finish: Finish; product: boolean }) {
   const [failed, setFailed] = useState<Finish[]>([]);
@@ -23,9 +22,6 @@ export function ProductGallery({ item, finish, product }: { item: Product; finis
             onError={() => setFailed(current => current.includes(f.id) ? current : [...current, f.id])} />;
       })}
     </div>
-    <Sticker ring={item.sticker} className="stage__sticker"><b>{money(item.price)}</b><small>concept</small></Sticker>
-    <Spark className="stage__spark stage__spark--a" />
-    <Spark className="stage__spark stage__spark--b" />
     <figcaption>{item.name} / {finishName(finish)}</figcaption>
   </figure>;
 }
