@@ -10,6 +10,7 @@ A storefront for three audio products that only exist here: Arc headphones, Dot 
 
 - **Three products, three finishes each.** Switching between Pearl, Graphite and Fig crossfades cut-out renders that sit in front of the product's name, set huge like a magazine cover, with a close-up of the materials.
 - **Pick a finish from the collection.** Each card has three finish dots. Choosing one stops the card cycling, holds it on that finish and sends its link straight to the product in that finish.
+- **Turn the page to the next product.** Each product page ends on the next one in the lineup, set as one huge word. Hovering wipes ink up behind it and slides the product in, already in the finish you were looking at.
 - **Compare up to three products** side by side in a table that stays keyboard-scrollable on small screens.
 - **A bag that remembers.** The same product and finish merge into one line, quantities run from 1 to 99, and the bag survives a reload. If storage is blocked, it still works in memory and says so.
 - **The URL holds the state.** Finish, comparison and whether the bag is open all live in the URL, so reload, Back and Forward always land where you expect.

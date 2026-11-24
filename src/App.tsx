@@ -7,7 +7,7 @@ import { useReducedMotion } from './useReducedMotion';
 import { variantKey } from './cart/model';
 import { ProductGallery } from './ProductGallery';
 import { useBagInspection } from './useBagInspection';
-import { Collection, ComparisonPage } from './Collection';
+import { Collection, ComparisonPage, NextProduct } from './Collection';
 import { useEditorialMotion } from './useEditorialMotion';
 import { Marquee, usePointerDrift } from './Poster';
 
@@ -266,6 +266,7 @@ export function App() {
           <div className="closeup__copy" data-reveal="story"><p className="label">The details / {item.name}</p><h2 id="material-heading">{item.id === 'arc' ? <>A closer look at the everyday.</> : item.detailTitle}</h2><p>{item.detailCopy}</p><p className="secondary-note">Original fictional product study.</p></div>
         </section>
         {product && <section className="design-details"><button aria-expanded={detailsOpen} aria-controls="design-details-content" onClick={() => setDetailsOpen(!detailsOpen)}><span>Design details</span><span aria-hidden="true">{detailsOpen ? '−' : '+'}</span></button><div id="design-details-content" hidden={!detailsOpen}><p>{item.design} Choose Pearl, Graphite, or Fig; each finish shares the same original form.</p><p>This is a fictional design study. The price is illustrative; no audio performance, battery life, or manufacturing claims are made.</p></div></section>}
+        {product && <NextProduct current={item.id} finish={finish} />}
       </> : comparing ? <ComparisonPage headingRef={heading} /> : <section className="not-found"><h1 ref={heading} tabIndex={-1}>Oops.</h1><p>This page went quiet. The collection is a good place to start.</p><Link className="button" to="/#collection">Back to the collection <span aria-hidden="true">↗</span></Link></section>}
     </main>
     <footer className="site-footer"><p className="site-footer__big" aria-hidden="true">Sona</p><div className="site-footer__row"><NowPlaying /><p>Fictional products. Portfolio concept. No payments.</p></div></footer>

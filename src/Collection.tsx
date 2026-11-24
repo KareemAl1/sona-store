@@ -113,3 +113,22 @@ export function ComparisonPage({ headingRef }: { headingRef: RefObject<HTMLHeadi
     </div></> : <div className="compare__empty"><h2>Nothing lined up yet.</h2><p>Pick Arc, Dot or Room above to see them side by side.</p></div>}
   </section>;
 }
+
+/**
+ * The end of a product page: the next product in the lineup, set as one huge
+ * word you can click, in the finish you were already looking at.
+ */
+export function NextProduct({ current, finish }: { current: ProductId; finish: Finish }) {
+  const id = productIds[(productIds.indexOf(current) + 1) % productIds.length];
+  const item = products[id];
+  const [w, h] = cutoutSize[id];
+  const finishLabel = finishes.find(f => f.id === finish)!.name;
+  return <section className="next-product" aria-label="Next in the collection">
+    <Link className="next-product__link" to={productUrl(id, finish)}>
+      <span className="next-product__label">Next / {item.number} <span aria-hidden="true">→</span></span>
+      <span className="next-product__name">{item.name}</span>
+      <span className="next-product__meta">{item.type}, in {finishLabel}</span>
+      <img className="next-product__shot" src={productCutout(id, finish, 'small')} width={w} height={h} loading="lazy" alt="" aria-hidden="true" />
+    </Link>
+  </section>;
+}
