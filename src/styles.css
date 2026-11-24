@@ -110,6 +110,12 @@ p{margin:0}
 .card__foot h3{font-size:clamp(2.6rem,4vw,3.6rem)}
 .card__foot h3 a{text-decoration:none;background:linear-gradient(var(--red),var(--red)) 0 96%/0 3px no-repeat;transition:background-size .45s var(--ease)}
 .card:hover .card__foot h3 a{background-size:100% 3px}
+.card__swatches{display:flex;gap:4px;align-self:center}
+.card__swatch{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.card__swatch span{width:14px;height:14px;border-radius:50%;background:var(--f);box-shadow:0 0 0 1px rgba(0,0,0,.35);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.card__swatch:hover span{transform:scale(1.2)}
+.card__swatch[aria-pressed=true] span{transform:scale(1.15);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--red)}
+.card__swatch:focus-visible{outline:2px solid var(--red);outline-offset:1px;border-radius:50%}
 .card__type{grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .card__shout{grid-column:1/-1;color:var(--mute);font-size:14px}
 .cta-band{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:46px var(--gutter);border-block:var(--rule);transition:background .4s var(--ease),color .4s var(--ease)}
