@@ -149,6 +149,29 @@ describe('cart mutations', () => {
       { productId: 'room', finish: 'fig', quantity: 1 },
     ]);
   });
+  it('restores a removed line to its old place and quantity', () => {
+    let state: CartState = { lines: [
+      { productId: 'arc', finish: 'pearl', quantity: 1 },
+      { productId: 'dot', finish: 'fig', quantity: 3 },
+      { productId: 'room', finish: 'pearl', quantity: 1 },
+    ], revision: 2, announcement: '' };
+    const removed = state.lines[1];
+    state = cartReducer(state, { type: 'remove', productId: 'dot', finish: 'fig' });
+    state = cartReducer(state, { type: 'restore', line: removed, index: 1 });
+    expect(state.lines.map(line => line.productId)).toEqual(['arc', 'dot', 'room']);
+    expect(state.lines[1].quantity).toBe(3);
+    expect(state.revision).toBe(4);
+    expect(state.announcement).toBe('Dot in Fig restored. Bag: 5 items. Subtotal $1,045.');
+  });
+  it('folds a restored line into the same variant added again meanwhile, capped at the limit', () => {
+    const state: CartState = { lines: [{ productId: 'arc', finish: 'fig', quantity: 98 }], revision: 1, announcement: '' };
+    const merged = cartReducer(state, { type: 'restore', line: { productId: 'arc', finish: 'fig', quantity: 5 }, index: 0 });
+    expect(merged.lines).toEqual([{ productId: 'arc', finish: 'fig', quantity: 99 }]);
+    const full: CartState = { ...state, lines: [{ productId: 'arc', finish: 'fig', quantity: 99 }] };
+    expect(cartReducer(full, { type: 'restore', line: { productId: 'arc', finish: 'fig', quantity: 1 }, index: 0 })).toBe(full);
+    const bad = { productId: 'arc', finish: 'fig', quantity: 0 } as const;
+    expect(cartReducer(state, { type: 'restore', line: bad, index: 0 })).toBe(state);
+  });
   it('ignores invalid product or finish actions without changing the current cart', () => {
     const state: CartState = { lines: [{ productId: 'arc', finish: 'pearl', quantity: 1 }], revision: 1, announcement: 'Arc in Pearl added.' };
     for (const action of [

@@ -284,6 +284,12 @@ p{margin:0}
 .quantity-stepper button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
 .quantity-stepper button:disabled{opacity:.3;cursor:not-allowed}
 .quantity-stepper span{min-width:28px;text-align:center;font-size:13px;font-weight:600}
+.cart-undo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;padding:12px 14px;background:var(--ink);color:var(--paper);overflow:hidden;animation:fade .3s var(--ease)}
+.cart-undo span{font-size:13px;font-weight:500}
+.cart-undo .text-button{color:var(--paper);border-bottom:2px solid var(--red)}
+.cart-undo__time{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--red);transform-origin:left;animation:undo-drain 6s linear forwards}
+@keyframes undo-drain{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.cart-undo{animation:none}.cart-undo__time{animation:none;opacity:.5}}
 .quantity-limit{font-size:12px;color:var(--red)}
 .cart-summary{display:grid;gap:14px;padding-top:4px}
 .subtotal{display:flex;justify-content:space-between;align-items:baseline}

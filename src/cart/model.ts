@@ -4,7 +4,10 @@ import type { Finish, ProductId } from '../catalog';
 export const STORAGE_KEY = 'sona.cart.v1';
 export type CartLine = { productId: ProductId; finish: Finish; quantity: number };
 export type CartState = { lines: CartLine[]; revision: number; announcement: string };
-export type CartAction = { type: 'add' | 'increase' | 'decrease' | 'remove'; productId: ProductId; finish: Finish };
+export type CartAction =
+  | { type: 'add' | 'increase' | 'decrease' | 'remove'; productId: ProductId; finish: Finish }
+  /** Puts a removed line back where it was, with the quantity it had. */
+  | { type: 'restore'; line: CartLine; index: number };
 export type StorageStatus = 'available' | 'unavailable' | 'recovered';
 type StorageAccess = () => Pick<Storage, 'getItem' | 'setItem'>;
 const browserStorage: StorageAccess = () => window.localStorage;
@@ -47,7 +50,24 @@ export function saveCart(lines: CartLine[], access: StorageAccess = browserStora
   } catch { return false; }
 }
 
+const summary = (lines: CartLine[]) => lines.length ? `Bag: ${itemCount(lines)} items. Subtotal ${money(subtotal(lines))}.` : 'Your bag is empty.';
+
+function restoreLine(state: CartState, line: CartLine, index: number): CartState {
+  if (!line || !isProductId(line.productId) || !isFinish(line.finish) || !Number.isSafeInteger(line.quantity) || line.quantity < 1) return state;
+  const key = variantKey(line.productId, line.finish);
+  const quantity = Math.min(line.quantity, MAX_QUANTITY);
+  const existing = state.lines.find(item => variantKey(item.productId, item.finish) === key);
+  // If the same variant was added again in the meantime, fold the old quantity back in.
+  const lines = existing
+    ? state.lines.map(item => item === existing ? { ...item, quantity: Math.min(item.quantity + quantity, MAX_QUANTITY) } : item)
+    : [...state.lines.slice(0, Math.max(0, index)), { productId: line.productId, finish: line.finish, quantity }, ...state.lines.slice(Math.max(0, index))];
+  if (existing && existing.quantity === MAX_QUANTITY) return state;
+  const label = `${products[line.productId].name} in ${finishName(line.finish)}`;
+  return { lines, revision: state.revision + 1, announcement: `${label} restored. ${summary(lines)}` };
+}
+
 export function cartReducer(state: CartState, action: CartAction): CartState {
+  if (action.type === 'restore') return restoreLine(state, action.line, action.index);
   if (!isProductId(action.productId) || !isFinish(action.finish)) return state;
   const key = variantKey(action.productId, action.finish);
   const existing = state.lines.find(line => variantKey(line.productId, line.finish) === key);
@@ -66,5 +86,5 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     message = `${label} removed.`;
   }
   if (lines === state.lines) return state;
-  return { lines, revision: state.revision + 1, announcement: `${message} ${lines.length ? `Bag: ${itemCount(lines)} items. Subtotal ${money(subtotal(lines))}.` : 'Your bag is empty.'}` };
+  return { lines, revision: state.revision + 1, announcement: `${message} ${summary(lines)}` };
 }

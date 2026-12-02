@@ -5,12 +5,14 @@ import type { Finish, ProductId } from './catalog';
 import { useCart } from './cart/CartProvider';
 import { useReducedMotion } from './useReducedMotion';
 import { variantKey } from './cart/model';
+import type { CartLine } from './cart/model';
 import { ProductGallery } from './ProductGallery';
 import { useBagInspection } from './useBagInspection';
 import { Collection, ComparisonPage, NextProduct } from './Collection';
 import { useEditorialMotion } from './useEditorialMotion';
 import { Marquee, usePointerDrift } from './Poster';
 
+const UNDO_MS = 6000;
 const scrollPositions = new Map<string, number>();
 const overlayKeys = new Set<string>();
 
@@ -72,6 +74,16 @@ export function App() {
   // Bumped on every successful add so the button can replay its confirmation.
   const [addedTick, setAddedTick] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
+  // The last line taken out of the bag, offered back for a few seconds.
+  const [undo, setUndo] = useState<{ line: CartLine; index: number; id: number } | null>(null);
+
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
+  useEffect(() => { if (!bagOpen) setUndo(null); }, [bagOpen]);
 
   useEffect(() => {
     if (addedTick === 0) return;
@@ -195,11 +207,21 @@ export function App() {
   function removeLine(productId: ProductId, target: Finish) {
     const index = cart.lines.findIndex(line => line.productId === productId && line.finish === target);
     const nextLine = cart.lines[index + 1] ?? cart.lines[index - 1];
+    if (index >= 0) setUndo({ line: { ...cart.lines[index] }, index, id: Date.now() });
     cart.dispatch({ type: 'remove', productId, finish: target });
     requestAnimationFrame(() => {
       const next = nextLine ? dialog.current?.querySelector<HTMLButtonElement>(`[data-remove="${variantKey(nextLine.productId, nextLine.finish)}"]`) : dialog.current?.querySelector<HTMLButtonElement>('.empty-bag__action');
       (next ?? closeButton.current)?.focus();
     });
+  }
+
+  function undoRemove() {
+    if (!undo) return;
+    const { line, index } = undo;
+    cart.dispatch({ type: 'restore', line, index });
+    setUndo(null);
+    // Land back on the line that just came back.
+    requestAnimationFrame(() => dialog.current?.querySelector<HTMLButtonElement>(`[data-remove="${variantKey(line.productId, line.finish)}"]`)?.focus());
   }
 
   function containDialogFocus(event: React.KeyboardEvent<HTMLDialogElement>) {
@@ -274,6 +296,7 @@ export function App() {
     <dialog className="cart-dialog" ref={dialog} aria-labelledby="cart-heading" onKeyDown={containDialogFocus} onCancel={event => { event.preventDefault(); closeBag(); }} onPointerDown={event => { backdropPressed.current = event.button === 0 && isBackdrop(event); }} onPointerCancel={() => { backdropPressed.current = false; }} onClick={event => { const dismiss = backdropPressed.current && isBackdrop(event); backdropPressed.current = false; if (dismiss) closeBag(); }}>
       <div className="cart-header"><h2 id="cart-heading">Bag ({cart.count})</h2><button className="text-button cart-close" ref={closeButton} onClick={closeBag} aria-label="Close bag">Close <span aria-hidden="true">×</span></button></div>
       <div className="cart-content"><StorageNotice status={cart.status} />
+        {undo && <div className="cart-undo" key={undo.id}><span>{products[undo.line.productId].name} in {finishName(undo.line.finish)} removed.</span><button className="text-button" onClick={undoRemove} aria-label={`Undo removing ${products[undo.line.productId].name} in ${finishName(undo.line.finish)}`}>Undo</button><i className="cart-undo__time" aria-hidden="true" /></div>}
         {cart.lines.length ? <><ul className="cart-lines">{cart.lines.map(line => <li className="cart-line" key={variantKey(line.productId, line.finish)} data-variant={variantKey(line.productId, line.finish)}>
           <span className="cart-line__image"><img src={productCutout(line.productId, line.finish, 'small')} width={cutoutSize[line.productId][0]} height={cutoutSize[line.productId][1]} alt={`${products[line.productId].name} in ${finishName(line.finish)}`} /></span>
           <div className="cart-line__details"><div className="cart-line__title"><h3>{products[line.productId].name}</h3><span>{money(products[line.productId].price * line.quantity)}</span></div><p>{finishName(line.finish)}</p><div className="quantity-controls"><div className="quantity-stepper"><button onClick={() => cart.dispatch({ type: 'decrease', productId: line.productId, finish: line.finish })} disabled={line.quantity === 1} aria-label={`Decrease ${products[line.productId].name} ${finishName(line.finish)} quantity`}>−</button><span aria-label={`Quantity ${line.quantity}`}>{line.quantity}</span><button onClick={() => cart.dispatch({ type: 'increase', productId: line.productId, finish: line.finish })} disabled={line.quantity === MAX_QUANTITY} aria-label={`Increase ${products[line.productId].name} ${finishName(line.finish)} quantity`}>+</button></div><button className="text-button remove-item" data-remove={variantKey(line.productId, line.finish)} onClick={() => removeLine(line.productId, line.finish)} aria-label={`Remove ${products[line.productId].name} in ${finishName(line.finish)}`}>Remove</button></div>{line.quantity === MAX_QUANTITY && <p className="quantity-limit">Maximum {MAX_QUANTITY} per finish.</p>}</div>
