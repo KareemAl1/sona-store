@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cartReducer, itemCount, loadCart, parseCart, saveCart, STORAGE_KEY, subtotal, variantKey } from './model';
+import { bagNote, cartReducer, itemCount, loadCart, parseCart, saveCart, STORAGE_KEY, subtotal, variantKey } from './model';
 import type { CartAction, CartState } from './model';
 
 describe('cart data boundaries', () => {
@@ -179,5 +179,23 @@ describe('cart mutations', () => {
       { type: 'add', productId: 'dot', finish: 'unknown' },
       { type: 'remove', productId: null, finish: null },
     ]) expect(cartReducer(state, action as CartAction)).toBe(state);
+  });
+});
+
+describe('bagNote', () => {
+  const lines = [
+    { productId: 'arc', finish: 'fig', quantity: 2 },
+    { productId: 'arc', finish: 'pearl', quantity: 1 },
+    { productId: 'dot', finish: 'graphite', quantity: 1 },
+  ] as const;
+  it('says nothing when this product is not in the bag', () => {
+    expect(bagNote([...lines], 'room', 'pearl')).toBeNull();
+  });
+  it('leads with the finish on screen and lists the others', () => {
+    expect(bagNote([...lines], 'arc', 'fig')).toBe('2 in your bag, plus Pearl.');
+    expect(bagNote([...lines], 'dot', 'graphite')).toBe('1 in your bag.');
+  });
+  it('points out other finishes when this one is not in the bag yet', () => {
+    expect(bagNote([...lines], 'arc', 'graphite')).toBe('Fig and Pearl already in your bag.');
   });
 });

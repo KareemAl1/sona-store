@@ -166,6 +166,9 @@ p{margin:0}
 .add-button__text--animate{animation:rise .45s var(--ease)}
 .add-button__check{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .confirmation-space{min-height:26px}
+.bag-note{display:flex;align-items:center;gap:8px;margin:-4px 0 0;font-size:13px;color:var(--mute);animation:fade .3s var(--ease)}
+.bag-note__dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex:none}
+@media (prefers-reduced-motion:reduce){.bag-note{animation:none}}
 .add-confirmation{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;animation:fade .4s var(--ease)}
 .storage-notice{padding:10px 12px;border:var(--rule);font-size:13px}
 .compare-product{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid;width:max-content;padding-bottom:3px}

@@ -4,7 +4,7 @@ import { arc, cutoutSize, finishName, finishes, MAX_QUANTITY, money, productCuto
 import type { Finish, ProductId } from './catalog';
 import { useCart } from './cart/CartProvider';
 import { useReducedMotion } from './useReducedMotion';
-import { variantKey } from './cart/model';
+import { bagNote, variantKey } from './cart/model';
 import type { CartLine } from './cart/model';
 import { ProductGallery } from './ProductGallery';
 import { useBagInspection } from './useBagInspection';
@@ -13,6 +13,14 @@ import { useEditorialMotion } from './useEditorialMotion';
 import { Marquee, usePointerDrift } from './Poster';
 
 const UNDO_MS = 6000;
+// A quiet line under Add to bag when this product is already in the bag, so a
+// second click is a choice and not an accident. It steps aside while the
+// "added" confirmation is showing so the two never say the same thing twice.
+function BagNote({ text, hidden }: { text: string | null; hidden: boolean }) {
+  if (!text || hidden) return null;
+  return <p className="bag-note"><span className="bag-note__dot" aria-hidden="true" />{text}</p>;
+}
+
 const scrollPositions = new Map<string, number>();
 const overlayKeys = new Set<string>();
 
@@ -276,7 +284,7 @@ export function App() {
             <p className="product-shout">{item.shout}</p>
             <p className="product-description">{item.description}</p>
             <fieldset className="finish-picker"><legend>Finish <strong>{finishName(finish)}</strong></legend><div className="finish-options">{finishes.map(f => <label className="finish-option" key={f.id}><input type="radio" name="finish" value={f.id} checked={finish === f.id} onChange={() => chooseFinish(f.id)} /><span className="finish-swatch" style={{ backgroundColor: f.color }} aria-hidden="true" /><span>{f.name}</span></label>)}</div></fieldset>
-            <div className="purchase-block"><button className={`button button--wide add-button${justAdded ? ' add-button--added' : ''}`} onClick={addToBag}><span className="add-button__label"><span key={`${addedTick}-${justAdded}`} className={`add-button__text${addedTick ? ' add-button__text--animate' : ''}`}>{justAdded ? <><svg className="add-button__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>Added</> : 'Add to bag'}</span></span><span>{money(item.price)}</span></button><div className="confirmation-space">{notice}</div><StorageNotice status={cart.status} /></div>
+            <div className="purchase-block"><button className={`button button--wide add-button${justAdded ? ' add-button--added' : ''}`} onClick={addToBag}><span className="add-button__label"><span key={`${addedTick}-${justAdded}`} className={`add-button__text${addedTick ? ' add-button__text--animate' : ''}`}>{justAdded ? <><svg className="add-button__check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>Added</> : 'Add to bag'}</span></span><span>{money(item.price)}</span></button><div className="confirmation-space">{notice}</div><BagNote text={bagNote(cart.lines, item.id, finish)} hidden={Boolean(confirmation)} /><StorageNotice status={cart.status} /></div>
             <Link className="compare-product" to={`/compare?items=${item.id}`}>Compare {item.name} with the others ↗</Link>
           </div>
         </section>

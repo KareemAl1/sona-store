@@ -13,6 +13,19 @@ type StorageAccess = () => Pick<Storage, 'getItem' | 'setItem'>;
 const browserStorage: StorageAccess = () => window.localStorage;
 export const itemCount = (lines: CartLine[]) => lines.reduce((sum, line) => sum + line.quantity, 0);
 export const variantKey = (productId: ProductId, finish: Finish) => `${productId}:${finish}`;
+/**
+ * A short line for the product page saying what's already in the bag for this product:
+ * the finish on screen first, then any other finishes of the same product.
+ */
+export function bagNote(lines: CartLine[], productId: ProductId, finish: Finish): string | null {
+  const same = lines.filter(line => line.productId === productId);
+  if (!same.length) return null;
+  const here = same.find(line => line.finish === finish);
+  const others = same.filter(line => line !== here).map(line => finishName(line.finish));
+  const list = (names: string[]) => names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (here) return `${here.quantity} in your bag${others.length ? `, plus ${list(others)}` : ''}.`;
+  return `${list(others)} already in your bag.`;
+}
 export const subtotal = (lines: CartLine[]) => lines.reduce((sum, line) => sum + line.quantity * products[line.productId].price, 0);
 
 export function parseCart(raw: string | null): { lines: CartLine[]; recovered: boolean } {
