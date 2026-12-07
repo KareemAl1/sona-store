@@ -84,6 +84,45 @@ const comparisonRows = [
   { label: 'Portability', key: 'portability' },
 ] as const;
 
+/**
+ * Copies a link that opens this exact comparison, so a lineup can be sent to
+ * someone else. Falls back to a hidden text field where the clipboard API is
+ * unavailable, and says plainly if neither works.
+ */
+function CopyComparison({ ids }: { ids: ProductId[] }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  useEffect(() => setState('idle'), [ids.join(',')]);
+  useEffect(() => {
+    if (state === 'idle') return;
+    const t = window.setTimeout(() => setState('idle'), 2400);
+    return () => window.clearTimeout(t);
+  }, [state]);
+  async function copy() {
+    const url = `${window.location.origin}/compare?items=${ids.join(',')}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setState('copied');
+    } catch {
+      const field = document.createElement('textarea');
+      field.value = url;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.append(field);
+      field.select();
+      const ok = document.execCommand('copy');
+      field.remove();
+      setState(ok ? 'copied' : 'failed');
+    }
+  }
+  const names = ids.map(id => products[id].name).join(' vs ');
+  return <div className="compare__share">
+    <button className="text-button" type="button" onClick={copy} aria-describedby="compare-share-status">{state === 'copied' ? 'Link copied' : 'Copy link to this comparison'} <span aria-hidden="true">{state === 'copied' ? '✓' : '↗'}</span></button>
+    <span id="compare-share-status" className="sr-only" role="status">{state === 'copied' ? `Link to ${names} copied.` : state === 'failed' ? 'Copying is blocked here. Copy the address from the browser bar instead.' : ''}</span>
+    {state === 'failed' && <span className="compare__share-note" aria-hidden="true">Copying is blocked here. Use the address bar.</span>}
+  </div>;
+}
+
 export function ComparisonPage({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null> }) {
   const [search, setSearch] = useSearchParams();
   const selected = comparisonIds(search.get('items'));
@@ -99,7 +138,10 @@ export function ComparisonPage({ headingRef }: { headingRef: RefObject<HTMLHeadi
     <Link className="back-link" to="/#collection">← Back to the collection</Link>
     <div className="compare__intro"><h1 ref={headingRef} tabIndex={-1}>Side<br />by side.</h1><p>Line up the forms, where they live and their concept prices. All three are fictional design studies.</p></div>
     <fieldset className="compare__picker"><legend>Choose up to three products</legend><div>{productIds.map(id => <label key={id} style={{ ['--c' as string]: products[id].color, ['--on' as string]: products[id].on }}><input type="checkbox" checked={selected.includes(id)} onChange={() => toggle(id)} /><span>{products[id].name}</span></label>)}</div></fieldset>
-    <p className="compare__status" role="status">{selected.length ? `${selected.length} ${selected.length === 1 ? 'product' : 'products'} selected.` : 'Choose a product above to begin comparing.'}</p>
+    <div className="compare__bar">
+      <p className="compare__status" role="status">{selected.length ? `${selected.length} ${selected.length === 1 ? 'product' : 'products'} selected.` : 'Choose a product above to begin comparing.'}</p>
+      {selected.length > 1 && <CopyComparison ids={selected} />}
+    </div>
     {selected.length ? <><p className="compare__hint">On smaller screens, scroll the table sideways to see each product.</p><div className="compare__scroll" role="region" aria-label="Product comparison table, horizontally scrollable" tabIndex={0}>
       <table className="compare__table" key={selected.join(',')} style={{ minWidth: `${150 + selected.length * 230}px` }}>
         <caption className="sr-only">Sona product forms, settings, portability, finishes, and concept prices</caption>
