@@ -375,3 +375,6 @@ a.cart-line__image:hover{background:#dcdad4}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .marquee__track{animation:none!important}
 }
+
+/* With more than one of a piece, the line also shows the single price so the math is easy to follow. */
+.cart-line__each { color: var(--mute); font-variant-numeric: tabular-nums; }
