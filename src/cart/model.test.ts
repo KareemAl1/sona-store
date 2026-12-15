@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bagNote, cartReducer, itemCount, loadCart, parseCart, saveCart, STORAGE_KEY, subtotal, variantKey } from './model';
+import { bagNote, cartReducer, itemCount, subtotalLabel, loadCart, parseCart, saveCart, STORAGE_KEY, subtotal, variantKey } from './model';
 import type { CartAction, CartState } from './model';
 
 describe('cart data boundaries', () => {
@@ -197,5 +197,13 @@ describe('bagNote', () => {
   });
   it('points out other finishes when this one is not in the bag yet', () => {
     expect(bagNote([...lines], 'arc', 'graphite')).toBe('Fig and Pearl already in your bag.');
+  });
+});
+
+describe('subtotalLabel', () => {
+  it('counts every piece across lines and handles one item', () => {
+    expect(subtotalLabel([])).toBe('Subtotal');
+    expect(subtotalLabel([{ productId: 'arc', finish: 'pearl', quantity: 1 }])).toBe('Subtotal (1 item)');
+    expect(subtotalLabel([{ productId: 'arc', finish: 'pearl', quantity: 2 }, { productId: 'room', finish: 'pearl', quantity: 1 }])).toBe('Subtotal (3 items)');
   });
 });

@@ -12,6 +12,12 @@ export type StorageStatus = 'available' | 'unavailable' | 'recovered';
 type StorageAccess = () => Pick<Storage, 'getItem' | 'setItem'>;
 const browserStorage: StorageAccess = () => window.localStorage;
 export const itemCount = (lines: CartLine[]) => lines.reduce((sum, line) => sum + line.quantity, 0);
+
+/** The bag's subtotal heading counts the pieces, so "Subtotal (3 items)" reads at a glance. */
+export const subtotalLabel = (lines: CartLine[]) => {
+  const count = itemCount(lines);
+  return count ? `Subtotal (${count} ${count === 1 ? 'item' : 'items'})` : 'Subtotal';
+};
 export const variantKey = (productId: ProductId, finish: Finish) => `${productId}:${finish}`;
 /**
  * A short line for the product page saying what's already in the bag for this product:
