@@ -1,22 +1,37 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync } from 'node:fs';
 
 const key = 'sona.cart.v1';
+// The bag dialog is labelled by its heading, which carries the live count: "Bag (2)".
+const bagDialog = (page: Page) => page.getByRole('dialog', { name: /^Bag \(\d+\)$/ });
+// Each collection card links to its product page as "Shop Arc, Over-ear headphones, $249".
+const shopCard = (page: Page, name: string) => page.getByRole('link', { name: new RegExp(`^Shop ${name},`) });
+const add = (page: Page) => page.locator('.purchase-block .add-button');
+const viewBag = (page: Page) => page.locator('.add-confirmation').getByRole('button', { name: 'View bag' });
+// The finish radios are visually hidden inside styled labels, so pick a finish the way a person does: by its label.
+const chooseFinish = async (page: Page, name: string) => {
+  await page.locator('label.finish-option').filter({ has: page.getByRole('radio', { name, exact: true }) }).click();
+  await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+};
+
 test('complete shopping journey, quantities, removal, and reload restoration', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Discover Arc' }).click();
-  await page.getByRole('radio', { name: 'Graphite', exact: true }).check();
-  await page.getByRole('radio', { name: 'Fig', exact: true }).check();
-  await page.locator('.purchase-block .button').click();
-  await page.locator('.purchase-block .button').click();
-  await page.getByRole('radio', { name: 'Pearl', exact: true }).check();
-  await page.locator('.purchase-block .button').click();
-  await page.locator('.add-confirmation .text-button').click();
-  const bag = page.getByRole('dialog', { name: 'Your bag' });
+  await shopCard(page, 'Arc').click();
+  await expect(page).toHaveURL(/\/products\/arc\?finish=pearl$/);
+  await chooseFinish(page, 'Graphite');
+  await chooseFinish(page, 'Fig');
+  await add(page).click();
+  await add(page).click();
+  await chooseFinish(page, 'Pearl');
+  await add(page).click();
+  await viewBag(page).click();
+  const bag = bagDialog(page);
   await expect(bag).toBeVisible();
+  await expect(bag.getByRole('heading', { name: 'Bag (3)', exact: true })).toBeVisible();
   await expect(bag.locator('.cart-line')).toHaveCount(2);
   await expect(bag.locator('.subtotal')).toContainText('$747');
+  await expect(bag.locator('.subtotal')).toContainText('Subtotal (3 items)');
   await page.getByRole('button', { name: 'Increase Arc Fig quantity', exact: true }).click();
   await expect(bag.locator('.subtotal')).toContainText('$996');
   await page.getByRole('button', { name: 'Decrease Arc Fig quantity', exact: true }).click();
@@ -38,9 +53,9 @@ test('complete shopping journey, quantities, removal, and reload restoration', a
 
 test('history restores finishes and cart; direct cart entry closes safely', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Discover Arc' }).click();
-  await page.getByRole('radio', { name: 'Graphite', exact: true }).check();
-  await page.getByRole('radio', { name: 'Fig', exact: true }).check();
+  await shopCard(page, 'Arc').click();
+  await chooseFinish(page, 'Graphite');
+  await chooseFinish(page, 'Fig');
   await page.goBack();
   await expect(page.getByRole('radio', { name: 'Graphite', exact: true })).toBeChecked();
   await page.goForward();
@@ -61,17 +76,17 @@ test('history restores finishes and cart; direct cart entry closes safely', asyn
 
 test('keyboard journey traps modal focus and returns to the opener', async ({ page }) => {
   await page.goto('/');
-  const discover = page.getByRole('link', { name: 'Discover Arc' });
-  await discover.focus();
+  const card = shopCard(page, 'Arc');
+  await card.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Arc', exact: true })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Arc', exact: true, level: 1 })).toBeFocused();
   await page.getByRole('radio', { name: 'Pearl', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: 'Fig', exact: true })).toBeChecked();
-  await page.locator('.purchase-block .button').focus();
+  await add(page).focus();
   await page.keyboard.press('Enter');
-  const opener = page.locator('.add-confirmation .text-button');
+  const opener = viewBag(page);
   await opener.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Close bag' })).toBeFocused();
@@ -92,8 +107,8 @@ for (const boundary of ['getter', 'read', 'write'] as const) {
       else Object.defineProperty(Storage.prototype, boundary === 'read' ? 'getItem' : 'setItem', { value() { throw new DOMException('Blocked', 'SecurityError'); } });
     }, boundary);
     await page.goto('/products/arc?finish=fig');
-    await page.locator('.purchase-block .button').click();
-    await page.locator('.add-confirmation .text-button').click();
+    await add(page).click();
+    await viewBag(page).click();
     await expect(page.getByRole('dialog').locator('.storage-notice')).toContainText('Your bag works for this visit');
     await expect(page.locator('.subtotal')).toContainText('$249');
     await page.getByRole('button', { name: 'Increase Arc Fig quantity' }).click();
@@ -113,41 +128,47 @@ test('invalid storage and unknown finish recover without false prices', async ({
 });
 
 test('reduced motion preserves the complete path and live preference changes', async ({ page }) => {
+  // Reduced motion shortens CSS motion to a hair instead of removing it, so allow a frame or two for those
+  // to end. Anything that loops or takes real time still fails.
+  const runningAnimations = () => page.evaluate(() => document.getAnimations().filter(animation => animation.playState === 'running').length);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Discover Arc' }).click();
-  await page.getByRole('radio', { name: 'Fig', exact: true }).check();
-  await page.locator('.purchase-block .button').click();
-  await page.locator('.add-confirmation .text-button').click();
-  expect(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === 'running').length)).toBe(0);
+  await shopCard(page, 'Arc').click();
+  await chooseFinish(page, 'Fig');
+  await add(page).click();
+  await viewBag(page).click();
+  await expect.poll(runningAnimations, { timeout: 1000 }).toBe(0);
   await expect(page.locator('.subtotal')).toContainText('$249');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.getByRole('button', { name: 'Close bag' }).click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('radio', { name: 'Graphite', exact: true }).check();
-  expect(await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === 'running').length)).toBe(0);
+  await chooseFinish(page, 'Graphite');
+  await expect.poll(runningAnimations, { timeout: 1000 }).toBe(0);
 });
 
 test('actual screenshots, assets, and automated accessibility review', async ({ page }, testInfo) => {
   mkdirSync('test-results/screenshots', { recursive: true });
-  const capture = async (name: string) => {
+  const capture = async (name: string, ready: string) => {
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('.product-gallery .finish-image[data-active=true] img').waitFor({ state: 'attached' });
+    await page.locator(ready).first().waitFor({ state: 'attached' });
     await page.waitForTimeout(550);
+    // Let one-off entrances (the hero fades in after a delay) settle, so the review sees the resting page.
+    // Endless loops like the marquee keep running and are ignored here.
+    await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running' || animation.effect?.getComputedTiming().iterations === Infinity));
     await page.screenshot({ path: `test-results/screenshots/${testInfo.project.name}-${name}.png`, fullPage: !await page.getByRole('dialog').isVisible() });
   };
   await page.goto('/');
-  await capture('home');
+  await capture('home', '.hero__shot[data-active=true]');
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
-  await page.getByRole('link', { name: 'Discover Arc' }).click();
-  await page.getByRole('radio', { name: 'Fig', exact: true }).check();
-  await capture('arc-fig');
+  await shopCard(page, 'Arc').click();
+  await chooseFinish(page, 'Fig');
+  await capture('arc-fig', '.stage__shot[data-active=true]');
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
-  await page.locator('.purchase-block .button').click();
-  await page.locator('.add-confirmation .text-button').click();
-  await capture('cart');
+  await add(page).click();
+  await viewBag(page).click();
+  await capture('cart', '.cart-line');
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Remove Arc in Fig' }).click();
-  await capture('empty-cart');
+  await capture('empty-cart', '.empty-bag');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

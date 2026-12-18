@@ -2,10 +2,20 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync } from 'node:fs';
 
-const bag = (page: Page) => page.getByRole('dialog', { name: 'Your bag' });
+// The bag dialog is labelled by its heading, which carries the live count: "Bag (2)".
+const bag = (page: Page) => page.getByRole('dialog', { name: /^Bag \(\d+\)$/ });
 const productNavigation = (page: Page) => page.getByRole('navigation', { name: 'Products', exact: true });
-const add = (page: Page) => page.locator('.purchase-block .button');
+const add = (page: Page) => page.locator('.purchase-block .add-button');
+const viewBag = (page: Page) => page.locator('.add-confirmation').getByRole('button', { name: 'View bag' });
 const comparison = (page: Page) => page.getByRole('region', { name: 'Product comparison table, horizontally scrollable' });
+// Each collection card links to its product page as "Shop Arc, Over-ear headphones, $249".
+const shopCard = (page: Page, name: string) => page.getByRole('link', { name: new RegExp(`^Shop ${name},`) });
+const activeShot = (page: Page) => page.locator('.stage .stage__shot[data-active=true]');
+// The finish radios are visually hidden inside styled labels, so pick a finish the way a person does: by its label.
+const chooseFinish = async (page: Page, name: string) => {
+  await page.locator('label.finish-option').filter({ has: page.getByRole('radio', { name, exact: true }) }).click();
+  await expect(page.getByRole('radio', { name, exact: true })).toBeChecked();
+};
 
 test('collection hash history restores scroll while the bag preserves its opener and anchor', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -38,10 +48,12 @@ test('collection hash history restores scroll while the bag preserves its opener
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(anchorTop);
 
   // Revisit a collection URL at a later scroll position, not its anchor top.
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(() => new Promise(resolve => { addEventListener('scroll', resolve, { once: true }); scrollTo(0, document.documentElement.scrollHeight); }));
   const visitedTop = await page.evaluate(() => scrollY);
   expect(visitedTop).toBeGreaterThan(anchorTop);
-  await navigation.getByRole('link', { name: 'Compare', exact: true }).evaluate(element => (element as HTMLElement).click());
+  // The header hides its Compare link on phones, so leave through the collection's own Compare link,
+  // clicked in place so the remembered position stays where the reader left it.
+  await page.locator('#collection').getByRole('link', { name: 'Compare all three' }).evaluate(element => (element as HTMLElement).click());
   await expect(page).toHaveURL(/\/compare$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/#collection$/);
@@ -63,21 +75,21 @@ test('the three-product journey keeps identical finishes distinct and restores m
   await page.goto('/');
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Collection', exact: true }).click();
   await expect(page.locator('#collection')).toBeFocused();
-  await expect(page.getByRole('navigation', { name: 'Explore the collection' }).getByRole('link')).toHaveCount(3);
-  await page.getByRole('link', { name: 'Discover Dot' }).click();
+  await expect(page.locator('#collection').getByRole('link', { name: /^Shop \w+,/ })).toHaveCount(3);
+  await shopCard(page, 'Dot').click();
   await expect(page.getByRole('heading', { name: 'Dot', exact: true, level: 1 })).toBeFocused();
-  await page.getByRole('radio', { name: 'Fig', exact: true }).check();
+  await chooseFinish(page, 'Fig');
   await add(page).click();
   await add(page).click();
   await productNavigation(page).getByRole('link', { name: 'Arc', exact: true }).click();
-  await page.getByRole('radio', { name: 'Fig', exact: true }).check();
+  await chooseFinish(page, 'Fig');
   await add(page).click();
   await productNavigation(page).getByRole('link', { name: 'Room', exact: true }).click();
-  await page.getByRole('radio', { name: 'Fig', exact: true }).check();
+  await chooseFinish(page, 'Fig');
   await add(page).click();
-  await page.getByRole('radio', { name: 'Pearl', exact: true }).check();
+  await chooseFinish(page, 'Pearl');
   await add(page).click();
-  await page.locator('.add-confirmation .text-button').click();
+  await viewBag(page).click();
   await expect(bag(page).locator('.cart-line')).toHaveCount(4);
   await expect(bag(page).locator('[data-variant="dot:fig"] .quantity-value', { hasText: 'Quantity 2' })).toBeVisible();
   for (const key of ['arc:fig', 'room:fig', 'room:pearl']) await expect(bag(page).locator(`[data-variant="${key}"] .quantity-value`, { hasText: 'Quantity 1' })).toBeVisible();
@@ -103,7 +115,7 @@ test('product navigation and finish history restore the selected object; unknown
   await expect(page).toHaveTitle('Dot in Fig — Sona');
   await productNavigation(page).getByRole('link', { name: 'Room', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Room', exact: true, level: 1 })).toBeFocused();
-  await page.getByRole('radio', { name: 'Graphite', exact: true }).check();
+  await chooseFinish(page, 'Graphite');
   await page.goBack();
   await expect(page).toHaveTitle('Room in Pearl — Sona');
   await expect(page.getByRole('radio', { name: 'Pearl', exact: true })).toBeChecked();
@@ -113,11 +125,11 @@ test('product navigation and finish history restore the selected object; unknown
   await page.goForward();
   await expect(page).toHaveTitle('Room in Pearl — Sona');
   await page.goto('/products/unknown?finish=fig');
-  await expect(page.getByRole('heading', { name: 'A little off track.', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oops.', level: 1 })).toBeVisible();
   await expect(page.locator('.purchase-block')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Explore the collection' }).click();
+  await page.getByRole('link', { name: 'Back to the collection', exact: true }).click();
   await expect(page.locator('#collection')).toBeFocused();
-  await page.getByRole('link', { name: 'Discover Room' }).click();
+  await shopCard(page, 'Room').click();
   await expect(page.getByRole('heading', { name: 'Room', exact: true, level: 1 })).toBeFocused();
 });
 
@@ -134,7 +146,7 @@ test('comparison uses native keyboard selection, honest attributes, and URL hist
     await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2 - index);
   }
   await expect(comparison(page)).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'A little room to compare.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nothing lined up yet.' })).toBeVisible();
   await page.getByRole('checkbox', { name: 'Dot', exact: true }).focus();
   await page.keyboard.press('Space');
   await expect(comparison(page).getByRole('heading')).toHaveText(['Dot']);
@@ -154,14 +166,17 @@ test('comparison filters invalid and duplicate IDs and handles rapid toggles wit
   await page.goto('/compare?items=dot,dot,unknown,arc,room,room');
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(3);
   await expect(comparison(page).getByRole('heading')).toHaveText(['Dot', 'Arc', 'Room']);
-  await page.evaluate(() => {
-    for (const input of document.querySelectorAll<HTMLInputElement>('.comparison-picker input')) input.click();
+  const clicked = await page.evaluate(() => {
+    const inputs = document.querySelectorAll<HTMLInputElement>('.compare__picker input[type=checkbox]');
+    for (const input of inputs) input.click();
+    return inputs.length;
   });
+  expect(clicked).toBe(3);
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
   await expect(comparison(page)).toHaveCount(0);
   await page.goto('/compare?items=%5B%22arc%22%5D,null,constructor,__proto__');
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
-  await expect(page.locator('.comparison-status')).toContainText('Choose a product');
+  await expect(page.locator('.compare__status')).toContainText('Choose a product');
   await page.getByRole('checkbox', { name: 'Room', exact: true }).check();
   await expect(comparison(page).getByRole('heading')).toHaveText(['Room']);
 });
@@ -170,32 +185,34 @@ test('a delayed new product never shows the previous product and still adds the 
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
   await page.goto('/products/arc?finish=fig');
-  await expect(page.locator('.finish-image[data-active=true] img')).toHaveAttribute('alt', 'Sona Arc in Fig, in a plum studio');
-  await page.route('**/images/dot-*.webp', async route => { await gate; await route.continue(); });
+  await expect(activeShot(page)).toHaveAttribute('alt', 'Sona Arc in Fig');
+  await page.route('**/cut/dot-*.webp', async route => { await gate; await route.continue(); });
   try {
     await productNavigation(page).getByRole('link', { name: 'Dot', exact: true }).click();
-    await expect(page.locator('.product-gallery figcaption')).toContainText('Dot / Pearl');
-    await expect(page.locator('.finish-image[data-active=true]')).toHaveCount(0);
-    await expect(page.locator('.product-gallery img[src*="arc-"]')).toHaveCount(0);
-    await page.getByRole('radio', { name: 'Fig', exact: true }).check();
-    await expect(page.locator('.image-status')).toContainText('Loading Fig');
+    await expect(page.locator('.stage figcaption')).toContainText('Dot / Pearl');
+    // Only Dot imagery is on the stage, and it has not painted yet: nothing stale stands in for it.
+    await expect(page.locator('.stage img[src*="arc-"]')).toHaveCount(0);
+    await expect(activeShot(page)).toHaveAttribute('alt', 'Sona Dot in Pearl');
+    expect(await activeShot(page).evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(0);
+    await chooseFinish(page, 'Fig');
     await add(page).click();
     await expect(page.locator('.add-confirmation')).toContainText('Dot in Fig added.');
   } finally { release(); }
-  await expect(page.locator('.finish-image[data-active=true] img')).toHaveAttribute('alt', 'Sona Dot in Fig, in a plum studio');
-  await page.locator('.add-confirmation .text-button').click();
+  await expect(activeShot(page)).toHaveAttribute('alt', 'Sona Dot in Fig');
+  await expect.poll(() => activeShot(page).evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await viewBag(page).click();
   await expect(bag(page).locator('[data-variant="dot:fig"]')).toBeVisible();
   await expect(bag(page).locator('.subtotal')).toContainText('$149');
 });
 
 test('a failed Room image leaves the correct product and price available to shop', async ({ page }) => {
-  await page.route('**/images/room-graphite-*.webp', route => route.abort());
+  await page.route('**/cut/room-graphite*.webp', route => route.abort());
   await page.goto('/products/room?finish=graphite');
-  await expect(page.locator('.image-status')).toContainText('Graphite preview unavailable');
+  await expect(page.locator('.stage').getByRole('status')).toContainText('Graphite preview unavailable');
   await expect(add(page)).toBeEnabled();
   await add(page).click();
   await expect(page.locator('.add-confirmation')).toContainText('Room in Graphite added.');
-  await page.locator('.add-confirmation .text-button').click();
+  await viewBag(page).click();
   await expect(bag(page).locator('[data-variant="room:graphite"]')).toBeVisible();
   await expect(bag(page).locator('.subtotal')).toContainText('$349');
 });
@@ -205,7 +222,7 @@ test('new product and comparison states have actual screenshots and no automated
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const id of ['dot', 'room']) {
     await page.goto(`/products/${id}?finish=fig`);
-    await expect(page.locator('.finish-image[data-active=true] img')).toHaveAttribute('src', `/images/${id}-fig-1100.webp`);
+    await expect(activeShot(page)).toHaveAttribute('src', `/cut/${id}-fig.webp`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `test-results/screenshots/${testInfo.project.name}-${id}-fig.png`, fullPage: true });
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
@@ -213,7 +230,7 @@ test('new product and comparison states have actual screenshots and no automated
   await page.goto('/compare');
   await comparison(page).scrollIntoViewIfNeeded();
   await comparison(page).evaluate(element => { element.scrollLeft = element.scrollWidth; });
-  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.comparison-table img')].every(image => image.complete && image.naturalWidth > 0));
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.compare__table img')].every(image => image.complete && image.naturalWidth > 0));
   await comparison(page).evaluate(element => { element.scrollLeft = 0; });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `test-results/screenshots/${testInfo.project.name}-comparison.png`, fullPage: true });
