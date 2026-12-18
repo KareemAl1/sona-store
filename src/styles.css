@@ -106,8 +106,8 @@ p{margin:0}
 .finish-chip{position:absolute;left:50%;bottom:-6%;translate:-50% 0;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .finish-chip i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px var(--ink)}
 .finish-chip span{animation:fade .5s var(--ease)}
-.card__foot{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 16px;padding-top:20px}
-.card__foot h3{font-size:clamp(2.6rem,4vw,3.6rem)}
+.card__foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 16px;padding-top:20px}
+.card__foot h3{font-size:clamp(min(2.6rem,13vw),4vw,3.6rem)}
 .card__foot h3 a{text-decoration:none;background:linear-gradient(var(--red),var(--red)) 0 96%/0 3px no-repeat;transition:background-size .45s var(--ease)}
 .card:hover .card__foot h3 a{background-size:100% 3px}
 .card__swatches{display:flex;gap:4px;align-self:center}
@@ -210,7 +210,7 @@ p{margin:0}
 .closeup figure:hover img{transform:scale(1.03)}
 .closeup figcaption{position:absolute;left:18px;bottom:16px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .closeup__copy{display:grid;align-content:end;gap:18px;padding:var(--gutter)}
-.closeup h2{font-size:clamp(2.6rem,4.6vw,4.8rem)}
+.closeup h2{font-size:clamp(min(2.6rem,13vw),4.6vw,4.8rem);overflow-wrap:break-word}
 .closeup__copy>p:not(.label){max-width:38ch;color:#3a3936}
 .secondary-note{font-size:12px!important;color:var(--mute)!important}
 
@@ -319,7 +319,7 @@ a.cart-line__image:hover{background:#dcdad4}
   .card:nth-child(3) .card__link{aspect-ratio:16/9}
   .pdp{grid-template-columns:1fr}
   .stage{border-right:0;border-bottom:var(--rule);min-height:min(78svh,640px)}
-  .closeup{grid-template-columns:1fr}
+  .closeup{grid-template-columns:minmax(0,1fr)}
   .closeup figure{border-right:0;border-bottom:var(--rule)}
 }
 @media (max-width:700px){
@@ -341,7 +341,7 @@ a.cart-line__image:hover{background:#dcdad4}
   .hero__try{gap:6px}
   .hero__cta{margin-top:8px}
   .lineup__head{padding:64px 16px 26px}
-  .lineup__grid{grid-template-columns:1fr}
+  .lineup__grid{grid-template-columns:minmax(0,1fr)}
   .card{border-right:0;border-bottom:var(--rule);padding:16px 16px 26px}
   .card:nth-child(3){border-top:0}
   .card:nth-child(3) .card__link{aspect-ratio:4/4.6}
