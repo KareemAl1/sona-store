@@ -79,8 +79,8 @@ test('the three-product journey keeps identical finishes distinct and restores m
   await add(page).click();
   await page.locator('.add-confirmation .text-button').click();
   await expect(bag(page).locator('.cart-line')).toHaveCount(4);
-  await expect(bag(page).locator('[data-variant="dot:fig"] [aria-label="Quantity 2"]')).toBeVisible();
-  for (const key of ['arc:fig', 'room:fig', 'room:pearl']) await expect(bag(page).locator(`[data-variant="${key}"] [aria-label="Quantity 1"]`)).toBeVisible();
+  await expect(bag(page).locator('[data-variant="dot:fig"] .quantity-value', { hasText: 'Quantity 2' })).toBeVisible();
+  for (const key of ['arc:fig', 'room:fig', 'room:pearl']) await expect(bag(page).locator(`[data-variant="${key}"] .quantity-value`, { hasText: 'Quantity 1' })).toBeVisible();
   await expect(bag(page).locator('.subtotal')).toContainText('$1,245');
   await page.getByRole('button', { name: 'Increase Dot Fig quantity', exact: true }).click();
   await expect(bag(page).locator('.subtotal')).toContainText('$1,394');

@@ -294,7 +294,7 @@ a.cart-line__image:hover{background:#dcdad4}
 .quantity-stepper button{width:34px;height:32px;border:0;background:none;cursor:pointer}
 .quantity-stepper button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
 .quantity-stepper button:disabled{opacity:.3;cursor:not-allowed}
-.quantity-stepper span{min-width:28px;text-align:center;font-size:13px;font-weight:600}
+.quantity-value{min-width:28px;text-align:center;font-size:13px;font-weight:600}
 .cart-undo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;padding:12px 14px;background:var(--ink);color:var(--paper);overflow:hidden;animation:fade .3s var(--ease)}
 .cart-undo span{font-size:13px;font-weight:500}
 .cart-undo .text-button{color:var(--paper);border-bottom:2px solid var(--red)}
