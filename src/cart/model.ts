@@ -12,11 +12,13 @@ export type StorageStatus = 'available' | 'unavailable' | 'recovered';
 type StorageAccess = () => Pick<Storage, 'getItem' | 'setItem'>;
 const browserStorage: StorageAccess = () => window.localStorage;
 export const itemCount = (lines: CartLine[]) => lines.reduce((sum, line) => sum + line.quantity, 0);
+/** "1 item", "3 items". One place for the plural so the bag never says "1 items". */
+export const pieces = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
 
 /** The bag's subtotal heading counts the pieces, so "Subtotal (3 items)" reads at a glance. */
 export const subtotalLabel = (lines: CartLine[]) => {
   const count = itemCount(lines);
-  return count ? `Subtotal (${count} ${count === 1 ? 'item' : 'items'})` : 'Subtotal';
+  return count ? `Subtotal (${pieces(count)})` : 'Subtotal';
 };
 export const variantKey = (productId: ProductId, finish: Finish) => `${productId}:${finish}`;
 /**
@@ -69,7 +71,7 @@ export function saveCart(lines: CartLine[], access: StorageAccess = browserStora
   } catch { return false; }
 }
 
-const summary = (lines: CartLine[]) => lines.length ? `Bag: ${itemCount(lines)} items. Subtotal ${money(subtotal(lines))}.` : 'Your bag is empty.';
+const summary = (lines: CartLine[]) => lines.length ? `Bag: ${pieces(itemCount(lines))}. Subtotal ${money(subtotal(lines))}.` : 'Your bag is empty.';
 
 function restoreLine(state: CartState, line: CartLine, index: number): CartState {
   if (!line || !isProductId(line.productId) || !isFinish(line.finish) || !Number.isSafeInteger(line.quantity) || line.quantity < 1) return state;

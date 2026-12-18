@@ -4,7 +4,7 @@ import { arc, cutoutSize, finishName, finishes, MAX_QUANTITY, money, productCuto
 import type { Finish, ProductId } from './catalog';
 import { useCart } from './cart/CartProvider';
 import { useReducedMotion } from './useReducedMotion';
-import { bagNote, subtotalLabel, variantKey } from './cart/model';
+import { bagNote, pieces, subtotalLabel, variantKey } from './cart/model';
 import type { CartLine } from './cart/model';
 import { ProductGallery } from './ProductGallery';
 import { useBagInspection } from './useBagInspection';
@@ -254,7 +254,7 @@ export function App() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><div className="site-header__inner">
       <Link className="wordmark" to="/" aria-label="Sona home">Sona</Link>
-      <nav aria-label="Main navigation"><Link className="shop-link" to="/#collection" aria-current={home ? 'page' : undefined}>Collection</Link><Link className="shop-link" to="/compare" aria-current={comparing ? 'page' : undefined}>Compare</Link><button className="bag-toggle" onClick={openBag} aria-label={`Open bag, ${cart.count} ${cart.count === 1 ? 'item' : 'items'}`} aria-haspopup="dialog">Bag <span key={cart.count} aria-hidden="true">{cart.count}</span></button></nav>
+      <nav aria-label="Main navigation"><Link className="shop-link" to="/#collection" aria-current={home ? 'page' : undefined}>Collection</Link><Link className="shop-link" to="/compare" aria-current={comparing ? 'page' : undefined}>Compare</Link><button className="bag-toggle" onClick={openBag} aria-label={`Open bag, ${pieces(cart.count)}`} aria-haspopup="dialog">Bag <span key={cart.count} aria-hidden="true">{cart.count}</span></button></nav>
     </div></header>
 
     {product && <div className="mobile-purchase" style={tint}><div><span>{item.name} / {finishName(finish)}</span><span>{money(item.price)} <span className="price-note">concept</span></span></div><div className="mobile-purchase__actions">{confirmation && <button className="text-button" onClick={openBag}>View bag</button>}<button className="button button--compact" onClick={addToBag}>{confirmation ? 'Add another' : 'Add to bag'}</button></div></div>}

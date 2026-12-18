@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bagNote, cartReducer, itemCount, subtotalLabel, loadCart, parseCart, saveCart, STORAGE_KEY, subtotal, variantKey } from './model';
+import { bagNote, cartReducer, itemCount, pieces, subtotalLabel, loadCart, parseCart, saveCart, STORAGE_KEY, subtotal, variantKey } from './model';
 import type { CartAction, CartState } from './model';
 
 describe('cart data boundaries', () => {
@@ -205,5 +205,17 @@ describe('subtotalLabel', () => {
     expect(subtotalLabel([])).toBe('Subtotal');
     expect(subtotalLabel([{ productId: 'arc', finish: 'pearl', quantity: 1 }])).toBe('Subtotal (1 item)');
     expect(subtotalLabel([{ productId: 'arc', finish: 'pearl', quantity: 2 }, { productId: 'room', finish: 'pearl', quantity: 1 }])).toBe('Subtotal (3 items)');
+  });
+});
+
+describe('pieces', () => {
+  it('keeps one item singular', () => {
+    expect(pieces(0)).toBe('0 items');
+    expect(pieces(1)).toBe('1 item');
+    expect(pieces(12)).toBe('12 items');
+  });
+  it('announces a single piece in the bag without "1 items"', () => {
+    const state = cartReducer({ lines: [], revision: 0, announcement: '' }, { type: 'add', productId: 'arc', finish: 'pearl' });
+    expect(state.announcement).toBe('Arc in Pearl added. Bag: 1 item. Subtotal $249.');
   });
 });
